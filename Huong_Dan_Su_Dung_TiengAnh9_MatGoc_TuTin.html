@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hướng Dẫn Sử Dụng — Tiếng Anh 9 Mất Gốc Tự Tin</title>
+  <meta name="theme-color" content="#182F46" />
+  <meta name="description" content="Cẩm nang hướng dẫn cài đặt và sử dụng ứng dụng Tiếng Anh 9 — Mất Gốc Tự Tin (Global Success) trên iPhone, Android và máy tính." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@500;600;700;800&family=Manrope:wght@500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Prata&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F6F0;
+      --surface: #FFFFFF;
+      --surface-soft: #F2ECE0;
+      --border: #E4DCCB;
+      --border-strong: #CFC4AE;
+
+      --text: #0F2236;
+      --text-muted: #2C4156;
+      --text-subtle: #4A6076;
+
+      --gold: #C9A35B;
+      --gold-deep: #8C6218;
+      --gold-soft: #FEF3C7;
+
+      --focus-blue: #1D4ED8;
+      --focus-blue-bg: #EFF6FF;
+      --focus-amber: #9A3412;
+      --focus-amber-bg: #FEF0C7;
+      --focus-amber-line: #D97706;
+      --focus-crimson: #BE123C;
+      --focus-crimson-bg: #FFE4E6;
+      --focus-emerald: #047857;
+      --focus-emerald-bg: #D1FAE5;
+
+      --mint: #E2F5EE;
+      --mint-border: #9FD4BF;
+      --rose: #FDE9EC;
+      --rose-border: #EDA9B5;
+      --sky: #E6F0FC;
+      --sky-border: #ADC9E8;
+      --lavender: #EFE8FB;
+      --lavender-border: #C4B0E8;
+      --butter: #FDF0CE;
+      --butter-border: #E5C16E;
+
+      --font-display: "Prata", "Playfair Display", "Times New Roman", serif;
+      --font-body: "Manrope", "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      --font-num: "Inter", "Manrope", system-ui, sans-serif;
+      --base-size: 18px;
+      --radius: 18px;
+      --shadow-sm: 0 3px 14px rgba(15, 34, 54, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 34, 54, 0.09);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #101D2B;
+      --surface: #162739;
+      --surface-soft: #1C3147;
+      --border: #2A435E;
+      --border-strong: #395674;
+
+      --text: #FAF7F0;
+      --text-muted: #DDE6F0;
+      --text-subtle: #B6C6D6;
+
+      --gold: #E2BE74;
+      --gold-deep: #F3D492;
+      --gold-soft: #3D3216;
+
+      --focus-blue: #93C5FD;
+      --focus-blue-bg: #172E4D;
+      --focus-amber: #FCD34D;
+      --focus-amber-bg: #3F3112;
+      --focus-amber-line: #F59E0B;
+      --focus-crimson: #FDA4AF;
+      --focus-crimson-bg: #4A1B29;
+      --focus-emerald: #6EE7B7;
+      --focus-emerald-bg: #12382C;
+
+      --mint: #14332A;
+      --mint-border: #24594A;
+      --rose: #3B1E28;
+      --rose-border: #663244;
+      --sky: #162D46;
+      --sky-border: #2A4F78;
+      --lavender: #29203F;
+      --lavender-border: #48386E;
+      --butter: #332A18;
+      --butter-border: #5C4B28;
+
+      --shadow-sm: 0 3px 14px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      font-size: var(--base-size);
+      scroll-behavior: smooth;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      font-family: var(--font-body);
+      font-weight: 500;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.78;
+      letter-spacing: 0.005em;
+      overflow-x: hidden;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1.32;
+      margin: 0;
+      -webkit-text-stroke: 0.32px currentColor;
+    }
+
+    .num {
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-deep);
+    }
+
+    button, a { font-family: inherit; }
+
+    /* Top Sticky Utility Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 246, 240, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: max(10px, env(safe-area-inset-top)) 20px 10px;
+    }
+
+    html[data-theme="dark"] .topbar {
+      background: rgba(16, 29, 43, 0.94);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #182F46;
+      color: #F8F6F0;
+      border: 1.5px solid var(--gold);
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-label {
+      font-weight: 800;
+      font-size: 0.92rem;
+      line-height: 1.2;
+    }
+
+    .brand-label small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold-deep);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      background: var(--butter);
+    }
+
+    .pill-btn.primary {
+      background: #182F46;
+      color: #F8F6F0;
+      border-color: var(--gold);
+    }
+
+    html[data-theme="dark"] .pill-btn.primary {
+      background: var(--gold);
+      color: #101D2B;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+      margin: 8px 0 12px;
+    }
+
+    .hero p {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      max-width: 58ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      border-radius: 99px;
+      border: 1.5px solid var(--gold);
+      background: #182F46;
+      color: #F8F6F0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    html[data-theme="dark"] .btn-cta {
+      background: var(--gold);
+      color: #101D2B;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 99px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background: var(--butter);
+    }
+
+    .mascot {
+      display: inline-block;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+    .mascot svg { width: 100%; height: 100%; display: block; }
+    .mascot-lg { width: 120px; height: 120px; }
+    .mascot-md { width: 70px; height: 70px; }
+
+    /* Quick TOC */
+    .toc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 24px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.35;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .toc-link:hover {
+      border-color: var(--gold);
+      background: var(--butter);
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+      scroll-margin-top: 86px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.25rem, 2.3vw, 1.6rem);
+      margin-top: 4px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .box {
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .box-sky { background: var(--sky); border-color: var(--sky-border); }
+    .box-mint { background: var(--mint); border-color: var(--mint-border); }
+    .box-butter { background: var(--butter); border-color: var(--butter-border); }
+    .box-lavender { background: var(--lavender); border-color: var(--lavender-border); }
+    .box-rose { background: var(--rose); border-color: var(--rose-border); }
+
+    .box h3 {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 800;
+      -webkit-text-stroke: 0;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .box ol, .box ul {
+      margin: 6px 0 0 20px;
+      padding: 0;
+      font-size: 0.92rem;
+    }
+
+    .box li { margin-bottom: 5px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .b-blue { background: var(--focus-blue-bg); color: var(--focus-blue); }
+    .b-amber { background: var(--focus-amber-bg); color: var(--focus-amber); }
+    .b-green { background: var(--focus-emerald-bg); color: var(--focus-emerald); }
+    .b-red { background: var(--focus-crimson-bg); color: var(--focus-crimson); }
+
+    .key-link {
+      display: inline-block;
+      background: var(--focus-blue-bg);
+      color: var(--focus-blue);
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+      word-break: break-all;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    /* Live Highlight Demo */
+    .demo-reading {
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      font-weight: 600;
+      line-height: 1.9;
+    }
+
+    .demo-word-active {
+      background: #FDE047;
+      color: #0F172A;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+    }
+
+    .demo-kw {
+      background: var(--focus-amber-bg);
+      color: var(--focus-amber);
+      border-bottom: 2.5px solid var(--focus-amber-line);
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .demo-key-blue {
+      color: var(--focus-blue);
+      font-weight: 800;
+    }
+
+    .demo-red-u {
+      color: var(--focus-crimson);
+      background: var(--focus-crimson-bg);
+      text-decoration: underline;
+      text-decoration-thickness: 2.5px;
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Interactive Checklist */
+    .check-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .track {
+      flex: 1;
+      min-width: 160px;
+      height: 10px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #E6C47A);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .check-item input {
+      width: 20px;
+      height: 20px;
+      accent-color: #182F46;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-item.done {
+      background: var(--mint);
+      border-color: var(--mint-border);
+      color: var(--focus-emerald);
+    }
+
+    /* FAQ */
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 13px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; font-size: 1.2rem; color: var(--gold-deep); }
+    .faq-item[open] summary::after { content: "−"; }
+
+    .faq-body {
+      padding: 0 16px 14px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px max(34px, env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .footer-rule {
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin-bottom: 14px;
+    }
+
+    .sig {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--gold-deep);
+    }
+
+    .print-footer { display: none; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #0F2236;
+      color: #F8F6F0;
+      border: 1.5px solid var(--gold);
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+    }
+
+    .toast[hidden] { display: none; }
+
+    @media (max-width: 860px) {
+      .toc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .hero { flex-direction: column; align-items: flex-start; padding: 22px 18px; }
+      .section-head { flex-direction: column; align-items: flex-start; }
+      .grid-2, .checklist-grid { grid-template-columns: 1fr; }
+      .section-card { padding: 20px 16px; }
+      .container { padding: 16px 14px 36px; }
+      .mascot-lg { width: 88px; height: 88px; }
+    }
+
+    @media (max-width: 400px) {
+      .toc-grid { grid-template-columns: 1fr; }
+      .pill-btn { padding: 5px 9px; font-size: 0.74rem; }
+      .topbar { padding: max(8px, env(safe-area-inset-top)) 10px 8px; }
+      .hero-actions .btn-cta, .hero-actions .btn-outline { width: 100%; justify-content: center; }
+    }
+
+    @media print {
+      .topbar, .hero-actions, .toc-card, .toast, #btn-reset-check { display: none !important; }
+      html, body { background: #FFFFFF !important; color: #0F2236 !important; font-size: 11.5pt; }
+      .container { max-width: 100%; padding: 0 0 18mm 0; }
+      .section-card, .hero { box-shadow: none !important; break-inside: avoid; border-color: #CFC4AE !important; }
+      .print-footer {
+        display: block !important;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 10pt;
+        font-weight: 800;
+        color: #0F2236;
+        border-top: 1.5px solid #C9A35B;
+        padding: 6px 0;
+        background: #FFFFFF;
+      }
+      .footer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">E9</span>
+        <span class="brand-label">
+          Hướng Dẫn Sử Dụng
+          <small>Tiếng Anh 9 — Mất Gốc Tự Tin</small>
+        </span>
+      </a>
+      <div class="toolbar">
+        <a class="pill-btn primary" href="https://dothibichngan1403-netizen.github.io/tieng-anh-9-mat-goc-tu-tin/" target="_blank" rel="noopener">Mở App Học Ngay</a>
+        <button class="pill-btn" id="btn-copy-link" type="button">Sao chép Link App</button>
+        <button class="pill-btn" id="btn-font-dec" type="button" title="Giảm cỡ chữ">A-</button>
+        <button class="pill-btn" id="btn-font-inc" type="button" title="Tăng cỡ chữ">A+</button>
+        <button class="pill-btn" id="btn-print" type="button">In / PDF</button>
+        <button class="pill-btn" id="btn-theme" type="button" title="Bật/tắt chế độ Tối">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Cẩm nang chữ lớn • Dùng được cả khi không có mạng</span>
+        <h1>Cách Dùng App Tiếng Anh 9 — Mất Gốc Tự Tin</h1>
+        <p>Chỉ cần đọc 3 phút là cài đặt mượt trên <strong>iPhone, iPad, Android và máy tính</strong>, biết dùng đúng từng tính năng <strong>nghe tô đậm từng từ</strong>, <strong>Flashcard 3D</strong>, <strong>Sách Bài Tập A–E</strong> và <strong>Sổ tay ôn lại</strong> để tiến bộ nhẹ nhàng mỗi ngày 30 phút.</p>
+        <div class="hero-actions">
+          <a class="btn-cta" href="https://dothibichngan1403-netizen.github.io/tieng-anh-9-mat-goc-tu-tin/" target="_blank" rel="noopener">🚀 Vào App Tiếng Anh 9</a>
+          <a class="btn-outline" href="#sec-install">📲 Xem cách cài vào điện thoại</a>
+        </div>
+      </div>
+      <span class="mascot mascot-lg" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="54" fill="#E9F1FA"/>
+          <ellipse cx="60" cy="70" rx="34" ry="36" fill="#FFFFFF" stroke="#182F46" stroke-width="2.5"/>
+          <path d="M31 44L25 27L43 37" fill="#D5E3F2" stroke="#182F46" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M89 44L95 27L77 37" fill="#D5E3F2" stroke="#182F46" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="78" rx="22" ry="22" fill="#FBF3DE"/>
+          <path d="M27 65C20 75 23 89 33 93" fill="#D5E3F2" stroke="#182F46" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M93 65C100 75 97 89 87 93" fill="#D5E3F2" stroke="#182F46" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="46" cy="54" r="12" fill="#FFFFFF" stroke="#C9A35B" stroke-width="3"/>
+          <circle cx="74" cy="54" r="12" fill="#FFFFFF" stroke="#C9A35B" stroke-width="3"/>
+          <path d="M58 54H62" stroke="#C9A35B" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="46" cy="54" r="5" fill="#182F46"/>
+          <circle cx="74" cy="54" r="5" fill="#182F46"/>
+          <circle cx="48" cy="52" r="1.8" fill="#FFFFFF"/>
+          <circle cx="76" cy="52" r="1.8" fill="#FFFFFF"/>
+          <path d="M55 62L60 69L65 62H55Z" fill="#C9A35B" stroke="#182F46" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="34" cy="64" r="4.5" fill="#FCECED"/>
+          <circle cx="86" cy="64" r="4.5" fill="#FCECED"/>
+          <path d="M47 104L45 110M51 104L52 110M69 104L68 110M73 104L75 110" stroke="#C9A35B" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+    </section>
+
+    <!-- Quick TOC -->
+    <nav class="toc-card" aria-label="Mục lục nhanh">
+      <span class="eyebrow">Mục lục nhanh (chạm để nhảy tới)</span>
+      <div class="toc-grid">
+        <a class="toc-link" href="#sec-install">1. Cài App trên 3 thiết bị</a>
+        <a class="toc-link" href="#sec-toolbar">2. 7 nút thanh công cụ</a>
+        <a class="toc-link" href="#sec-foundation">3. Phần 0: Lấy lại gốc</a>
+        <a class="toc-link" href="#sec-units">4. Học 7 Tab / Unit</a>
+        <a class="toc-link" href="#sec-exams">5. Phòng thi &amp; Sổ tay</a>
+        <a class="toc-link" href="#sec-plan">6. Lộ trình 30 phút &amp; 14 tuần</a>
+        <a class="toc-link" href="#sec-parents">7. Mẹo cho Phụ huynh</a>
+        <a class="toc-link" href="#sec-faq">8. Hỏi đáp xử lý nhanh</a>
+      </div>
+    </nav>
+
+    <!-- Section 1: Install -->
+    <section id="sec-install" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 1 • Bắt đầu thật nhanh</span>
+          <h2>3 Cách Mở &amp; Cài Thành App Mượt Trên Mọi Thiết Bị</h2>
+        </div>
+        <span class="badge b-blue">Khuyên dùng bản Web App</span>
+      </div>
+
+      <div class="box box-sky" style="margin-bottom:14px;">
+        <h3>Đường link chính thức (luôn là bản mới nhất v2):</h3>
+        <a class="key-link" href="https://dothibichngan1403-netizen.github.io/tieng-anh-9-mat-goc-tu-tin/" target="_blank" rel="noopener">https://dothibichngan1403-netizen.github.io/tieng-anh-9-mat-goc-tu-tin/</a>
+        <p style="margin:8px 0 0;font-size:0.9rem;">Lần đầu mở cần có mạng vài giây để App tự lưu sẵn toàn bộ 12 Unit vào máy. Từ lần sau, <strong>rớt mạng vẫn học mượt bình thường!</strong></p>
+      </div>
+
+      <div class="grid-3">
+        <div class="box box-butter">
+          <span class="badge b-amber">iPhone / iPad</span>
+          <h3>Cài qua Safari</h3>
+          <ol>
+            <li>Mở đường link trên bằng trình duyệt <strong>Safari</strong>.</li>
+            <li>Chạm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên hướng lên).</li>
+            <li>Chọn <strong>Thêm vào Màn hình chính</strong> → bấm <strong>Thêm</strong>.</li>
+            <li>Ra màn hình mở biểu tượng <strong>E9 • Tiếng Anh 9</strong> toàn màn hình.</li>
+          </ol>
+        </div>
+
+        <div class="box box-mint">
+          <span class="badge b-green">Android</span>
+          <h3>Cài qua Chrome</h3>
+          <ol>
+            <li>Mở đường link bằng <strong>Google Chrome</strong>.</li>
+            <li>Chạm dấu <strong>3 chấm dọc</strong> ở góc trên bên phải.</li>
+            <li>Chọn <strong>Cài đặt ứng dụng</strong> (hoặc <em>Thêm vào màn hình chính</em>).</li>
+            <li>Bấm xác nhận <strong>Cài đặt</strong> để dùng như ứng dụng gốc.</li>
+          </ol>
+        </div>
+
+        <div class="box box-lavender">
+          <span class="badge b-blue">Máy tính Windows / Mac</span>
+          <h3>Cài qua Chrome / Edge</h3>
+          <ol>
+            <li>Mở link bằng <strong>Chrome</strong> hoặc <strong>Microsoft Edge</strong>.</li>
+            <li>Nhấn biểu tượng <strong>Cài đặt App</strong> (màn hình có mũi tên) ở bên phải thanh địa chỉ.</li>
+            <li>Nhấn <strong>Cài đặt</strong> → có cửa sổ học tập riêng siêu gọn nhẹ.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:14px;">
+        <h3>Hai cách mở dự phòng không cần Internet:</h3>
+        <ul>
+          <li><strong>Gửi qua Zalo / Mở trên điện thoại không mạng:</strong> Gửi file <code>TiengAnh9_MatGoc_TuTin_Standalone.html</code> — chạm mở thẳng, có trọn bộ bài học trong 1 file duy nhất.</li>
+          <li><strong>Cập nhật bản mới khi có nâng cấp:</strong> Kéo màn hình xuống tải lại 1 lần (hoặc đóng hẳn App rồi mở lại) để tự nạp phiên bản <code>en9-matgoc-tutin-v2</code> mới nhất.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 2: Toolbar -->
+    <section id="sec-toolbar" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 2 • Làm chủ giao diện</span>
+          <h2>Giải Thích 7 Nút Trên Thanh Công Cụ Phía Trên</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Nút trên App</th><th>Tác dụng</th><th>Mẹo dùng hay nhất</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>☰ Menu (điện thoại)</strong></td><td>Mở/đóng danh sách Phần 0, 12 Unit, Phòng thi, Sổ tay.</td><td>Trên máy tính thanh menu luôn hiện sẵn bên trái.</td></tr>
+            <tr><td><strong>⌕ Ô tìm kiếm toàn cục</strong></td><td>Tìm tức thì <em>từ vựng, gia đình từ, động từ bất quy tắc, Unit</em>.</td><td>Gõ từ 2 ký tự trở lên (VD: <code>pottery</code>, <code>began</code>) để nhảy thẳng tới bài.</td></tr>
+            <tr><td><strong>● US / UK</strong></td><td>Đổi giọng đọc <strong>Anh-Mỹ (en-US)</strong> hoặc <strong>Anh-Anh (en-GB)</strong>.</td><td>Nên nghe cả 2 giọng để quen bài nghe kiểm tra học kỳ.</td></tr>
+            <tr><td><strong>Prata + Manrope</strong></td><td>Chuyển 1 chạm giữa 2 cặp phông chữ tạp chí dễ đọc.</td><td>Đổi sang <strong>Playfair + Be Vietnam</strong> nếu bé thích nét chữ mềm hơn.</td></tr>
+            <tr><td><strong>A- / A+</strong></td><td>Giảm hoặc phóng to toàn bộ chữ (<code>14px</code> đến <code>20px</code>).</td><td>Người lớn xem cùng hoặc đọc ban đêm nên tăng lên 18–20px.</td></tr>
+            <tr><td><strong>In / PDF</strong></td><td>In hoặc lưu PDF bài đang mở, tự ẩn menu/nút thừa.</td><td>Chữ ký <strong>Ngân Đỗ _ 0902.65.2225</strong> luôn giữ đẹp cuối trang in.</td></tr>
+            <tr><td><strong>◐ / ☀ Chế độ Tối</strong></td><td>Chuyển nền kem sáng sang nền xanh navy đêm dịu mắt.</td><td>Bật khi học buổi tối để chống chói và bảo vệ mắt.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Foundation 0 -->
+    <section id="sec-foundation" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 3 • Nền tảng cho học sinh mất gốc</span>
+          <h2>Khởi Động Với Phần 0 — Lấy Lại Gốc Cấp Tốc</h2>
+        </div>
+        <span class="mascot mascot-md" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="54" fill="#E6F4EF"/>
+            <circle cx="34" cy="36" r="13" fill="#2A4057" stroke="#182F46" stroke-width="2.5"/>
+            <circle cx="86" cy="36" r="13" fill="#2A4057" stroke="#182F46" stroke-width="2.5"/>
+            <circle cx="34" cy="36" r="6" fill="#FCECED"/>
+            <circle cx="86" cy="36" r="6" fill="#FCECED"/>
+            <ellipse cx="60" cy="64" rx="35" ry="32" fill="#FFFFFF" stroke="#182F46" stroke-width="2.5"/>
+            <ellipse cx="45" cy="59" rx="10" ry="8.5" transform="rotate(-14 45 59)" fill="#2A4057"/>
+            <ellipse cx="75" cy="59" rx="10" ry="8.5" transform="rotate(14 75 59)" fill="#2A4057"/>
+            <circle cx="46" cy="58" r="3.6" fill="#FFFFFF"/>
+            <circle cx="74" cy="58" r="3.6" fill="#FFFFFF"/>
+            <circle cx="46.8" cy="58" r="2" fill="#182F46"/>
+            <circle cx="73.2" cy="58" r="2" fill="#182F46"/>
+            <ellipse cx="60" cy="68" rx="4.8" ry="3.4" fill="#182F46"/>
+            <path d="M53 74C56 78 64 78 67 74" stroke="#182F46" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="35" cy="70" r="5.5" fill="#FCECED"/>
+            <circle cx="85" cy="70" r="5.5" fill="#FCECED"/>
+          </svg>
+        </span>
+      </div>
+      <p style="margin-top:0;">Nếu bé đang mất gốc, hãy dành <strong>tuần đầu tiên</strong> đi trọn 4 mục trong <strong>Phần 0</strong> trước khi sang Unit 1:</p>
+      <div class="grid-2">
+        <div class="box box-sky">
+          <h3>1. Năm thì cốt lõi</h3>
+          <p style="margin:0;font-size:0.92rem;">Hiện tại đơn, Hiện tại tiếp diễn, Quá khứ đơn, Quá khứ tiếp diễn, Hiện tại hoàn thành. Mỗi thì đều có ô <em>Hiểu nhanh 10 giây</em>, công thức, ví dụ đọc từng từ và mẹo tránh bẫy đề thi.</p>
+        </div>
+        <div class="box box-lavender">
+          <h3>2. Bốn từ loại &amp; Trật tự câu vàng</h3>
+          <p style="margin:0;font-size:0.92rem;">Nắm chắc <strong>S + V + O + Nơi chốn + Thời gian</strong> (Đi ĐÂU trước, Khi NÀO sau) và đuôi nhận diện Danh/Động/Tính/Trạng để làm đúng bài Word Form.</p>
+        </div>
+        <div class="box box-mint">
+          <h3>3. Bảng 60 động từ bất quy tắc</h3>
+          <p style="margin:0;font-size:0.92rem;">Gõ tìm hoặc lọc theo nhóm quy luật (VD: <code>i - a - u</code>). Khi bấm nút <strong>🔊 V1-V2-V3</strong>, máy đọc chậm lần lượt và <span class="demo-word-active">tô vàng nguyên từng ô</span> V1 → V2 → V3 rất dễ thuộc!</p>
+        </div>
+        <div class="box box-butter">
+          <h3>4. Đuôi -s/-es, -ed &amp; 6 quy tắc trọng âm</h3>
+          <p style="margin:0;font-size:0.92rem;">Học bằng câu thần chú vui miệng và bấm nghe từng từ mẫu để ăn trọn phần phát âm – trọng âm trong đề thi lớp 9.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: 7 Tabs per Unit -->
+    <section id="sec-units" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 4 • Trái tim của ứng dụng</span>
+          <h2>Cách Học Trọn Vẹn 7 Tab Trong Mỗi Unit (Unit 1 – Unit 12)</h2>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <span class="mascot mascot-md" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="54" fill="#FBF3DE"/>
+              <path d="M28 52L25 22L50 38Z" fill="#E8A97C" stroke="#182F46" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M92 52L95 22L70 38Z" fill="#E8A97C" stroke="#182F46" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M24 62C24 44 40 35 60 35C80 35 96 44 96 62C96 81 74 96 60 99C46 96 24 81 24 62Z" fill="#E8A97C" stroke="#182F46" stroke-width="2.5"/>
+              <path d="M25 65C36 65 48 73 60 97C72 73 84 65 95 65C92 81 73 95 60 99C47 95 28 81 25 65Z" fill="#FFFFFF" stroke="#182F46" stroke-width="2"/>
+              <circle cx="45" cy="59" r="4.5" fill="#182F46"/>
+              <circle cx="75" cy="59" r="4.5" fill="#182F46"/>
+              <ellipse cx="60" cy="76" rx="5.5" ry="4" fill="#182F46"/>
+            </svg>
+          </span>
+          <span class="mascot mascot-md" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="54" fill="#FCECED"/>
+              <ellipse cx="44" cy="34" rx="10" ry="24" transform="rotate(-10 44 34)" fill="#FFFFFF" stroke="#182F46" stroke-width="2.5"/>
+              <ellipse cx="76" cy="34" rx="10" ry="24" transform="rotate(10 76 34)" fill="#FFFFFF" stroke="#182F46" stroke-width="2.5"/>
+              <ellipse cx="44" cy="35" rx="5" ry="15" transform="rotate(-10 44 35)" fill="#F7CFD6"/>
+              <ellipse cx="76" cy="35" rx="5" ry="15" transform="rotate(10 76 35)" fill="#F7CFD6"/>
+              <ellipse cx="60" cy="72" rx="33" ry="29" fill="#FFFFFF" stroke="#182F46" stroke-width="2.5"/>
+              <circle cx="47" cy="69" r="4.3" fill="#182F46"/>
+              <circle cx="73" cy="69" r="4.3" fill="#182F46"/>
+              <path d="M56 76L60 80L64 76Z" fill="#E89CB0" stroke="#182F46" stroke-width="1.6"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Visual Legend of v2 Highlight Colors -->
+      <div class="box box-butter" style="margin-bottom:16px;">
+        <span class="badge b-amber">Minh họa màu sắc nổi bật (Bản v2)</span>
+        <div class="demo-reading">
+          Every morning, the <span class="demo-word-active">artisan</span> visits the peaceful <span class="demo-kw">suburb</span> &nbsp;•&nbsp; Từ vựng chính: <span class="demo-key-blue">community</span> &nbsp;•&nbsp; Gạch chân phát âm: m<span class="demo-red-u">a</span>rket
+        </div>
+        <p style="margin:8px 0 0;font-size:0.88rem;">Mỗi khi bấm <strong>Nghe</strong> (trên cả máy tính và điện thoại), <strong>nguyên từ đang đọc sẽ tự tô đậm nền vàng sáng</strong> để bé dễ dò mắt theo giọng đọc. Chạm vào <strong>từ khóa viền vàng</strong> trong bài đọc để xem nghĩa và nghe phát âm ngay tại chỗ!</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tab</th><th>Nội dung chính</th><th>Cách học hiệu quả nhất</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tab 1</strong><br><span class="demo-key-blue">Từ vựng &amp; Gia đình từ</span></td>
+              <td>20–21 từ trọng tâm/Unit + Flashcard 3D + 4 họ từ (Word Family).</td>
+              <td>Chạm thẻ (hoặc phím <strong>Space</strong>) để lật, phím <strong>← / →</strong> đổi thẻ. Nghe chậm <strong>0.75x</strong> trước rồi <strong>1.0x</strong>. Bấm <em>Cần ôn lại</em> hoặc <em>Đã thuộc</em>; chốt bằng <em>Kiểm tra nhanh 5 từ</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 2</strong><br><span class="demo-key-blue">Phát âm &amp; Ngữ pháp</span></td>
+              <td>Trọng tâm phát âm/trọng âm/ngữ điệu + Ngữ pháp 4 ô + 2 bài Gia sư chữa mẫu.</td>
+              <td>Đọc theo thứ tự: <strong>Hiểu nhanh 10 giây → Công thức → Ví dụ phân tích → Bẫy mất điểm</strong>. Riêng Unit 9 có bảng đối chiếu 12 cặp từ Anh-Anh / Anh-Mỹ cực dễ nhầm.</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 3</strong><br><span class="demo-key-blue">Hội thoại</span></td>
+              <td>Đoạn hội thoại giao tiếp thực tế + mẫu câu + lưu ý ngữ dụng.</td>
+              <td>Bấm <strong>▶ Nghe cả đoạn</strong> để máy đọc nối câu và tô đậm từng từ; tự thử <em>Ẩn bản dịch</em> để nghe đoán nghĩa, rồi mới bật dịch lại.</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 4</strong><br><span class="demo-key-blue">Đọc hiểu</span></td>
+              <td>Bài đọc 125–150 từ gắn từ khóa tương tác + 5 câu hỏi Đọc hiểu.</td>
+              <td>Chạm từ khóa vàng xem nghĩa ngay. Làm xong bấm chấm sẽ hiện rõ <strong>dẫn chứng nguyên văn</strong> trong bài đọc để hiểu vì sao đúng/sai.</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 5</strong><br><span class="demo-key-blue">Nghe &amp; Viết</span></td>
+              <td>Audio 3 tốc độ (<strong>0.7x / 0.85x / 1.0x</strong>) + 7 câu bài nghe + Dàn ý &amp; Bài mẫu viết.</td>
+              <td>Lần 1 nghe tốc độ <strong>0.7x</strong> không xem chữ. Lần 2 nghe <strong>0.85x</strong> điền từ. Lần 3 bật <em>Hiện lời thoại</em> so từng từ. Phần Viết có khung câu lắp ghép sẵn.</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 6</strong><br><span class="demo-key-blue">Looking Back</span></td>
+              <td>12 câu tổng hợp Sách Học Sinh (phát âm, trọng âm, trắc nghiệm, điền từ, viết lại) + Mini Project nói 1 phút.</td>
+              <td>Nên bấm <strong>💡 Gợi ý trước khi làm</strong> thay vì bỏ trống. Câu sai sẽ tự lưu về <em>Sổ tay ôn lại</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 7</strong><br><span class="demo-key-blue">Sách Bài Tập A–E</span></td>
+              <td>17 bài chuẩn cấu trúc SBT: <strong>A</strong> (Phát âm), <strong>B</strong> (Word Form + Lỗi sai), <strong>C</strong> (Giao tiếp), <strong>D</strong> (Đục lỗ 5 ô), <strong>E</strong> (Viết lại 3 câu).</td>
+              <td>Câu viết lại câu chấp nhận linh hoạt cả dạng viết tắt (<code>don't</code> = <code>do not</code>) và không khắt khe dấu chấm cuối câu!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 5: Exams & Notebook -->
+    <section id="sec-exams" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 5 • Đánh giá &amp; Sửa lỗ hổng</span>
+          <h2>Phòng Luyện Thi 4 Đề &amp; Sổ Tay Ôn Lại Tự Động</h2>
+        </div>
+        <span class="mascot mascot-md" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="54" fill="#F1ECF9"/>
+            <path d="M27 52C17 62 15 80 24 88C31 92 38 82 37 66Z" fill="#D5BC9F" stroke="#182F46" stroke-width="2.5"/>
+            <path d="M93 52C103 62 105 80 96 88C89 92 82 82 83 66Z" fill="#D5BC9F" stroke="#182F46" stroke-width="2.5"/>
+            <ellipse cx="60" cy="64" rx="31" ry="30" fill="#FFF9F0" stroke="#182F46" stroke-width="2.5"/>
+            <ellipse cx="60" cy="76" rx="17" ry="13" fill="#FFFFFF"/>
+            <circle cx="47" cy="60" r="4.6" fill="#182F46"/>
+            <circle cx="73" cy="60" r="4.6" fill="#182F46"/>
+            <ellipse cx="60" cy="70" rx="6" ry="4.5" fill="#182F46"/>
+            <path d="M60 14L63 22L72 22L65 27L67 35L60 30L53 35L55 27L48 22L57 22Z" fill="#C9A35B" stroke="#182F46" stroke-width="1.5"/>
+          </svg>
+        </span>
+      </div>
+      <div class="grid-2">
+        <div class="box box-lavender">
+          <h3>Phòng Luyện Thi (4 đề học kỳ)</h3>
+          <ul>
+            <li><strong>Giữa kỳ 1</strong> (Unit 1–3): 20 câu / 25 phút.</li>
+            <li><strong>Cuối kỳ 1</strong> (Unit 1–6): 25 câu / 35 phút.</li>
+            <li><strong>Giữa kỳ 2</strong> (Unit 7–9): 20 câu / 25 phút.</li>
+            <li><strong>Cuối kỳ 2</strong> (Unit 7–12): 25 câu / 35 phút.</li>
+          </ul>
+          <p style="margin:8px 0 0;font-size:0.9rem;">Trước khi bấm tính giờ luôn có ô <strong>Tóm tắt kiến thức trọng tâm</strong>. Nộp bài xong sẽ hiện <strong>điểm thang 10</strong> và <strong>biểu đồ % đúng theo từng kỹ năng</strong> (Phát âm, Từ vựng, Ngữ pháp, Giao tiếp, Đọc, Viết).</p>
+        </div>
+        <div class="box box-rose">
+          <h3>Sổ Tay Ôn Lại (tự gom chỗ yếu)</h3>
+          <ul>
+            <li>Mọi câu từng làm sai ở <em>Looking Back, Sách Bài Tập A–E</em> và <em>4 Đề thi</em> đều <strong>tự động đổ về Sổ tay</strong>.</li>
+            <li>Toàn bộ từ vựng bé bấm <em>Cần ôn lại</em> cũng nằm ngay phía trên kèm nút nghe và nút <strong>✓ Đã thuộc</strong>.</li>
+            <li>Khi hiểu rõ câu sai nào, bấm <strong>✓ Đã hiểu, xóa khỏi sổ</strong> — con số màu đỏ trên thanh menu sẽ giảm dần rất tạo động lực!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: 30-min Plan & Interactive 14-week Checklist -->
+    <section id="sec-plan" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 6 • Kỷ luật nhẹ nhàng</span>
+          <h2>Lộ Trình 30 Phút/Ngày &amp; Bảng Tick 14 Tuần</h2>
+        </div>
+        <button id="btn-reset-check" class="pill-btn" type="button">Đặt lại bảng tick</button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:18px;">
+        <div class="box box-sky">
+          <span class="badge b-blue">5 phút đầu</span>
+          <h3>Khởi động nhẹ</h3>
+          <p style="margin:0;font-size:0.9rem;">Lật 5–8 thẻ Flashcard 3D hoặc nghe lại 5 động từ bất quy tắc.</p>
+        </div>
+        <div class="box box-butter">
+          <span class="badge b-amber">15 phút giữa</span>
+          <h3>Học sâu 1 kỹ năng</h3>
+          <p style="margin:0;font-size:0.9rem;">Đọc Tab 2 (Ngữ pháp) rồi luân phiên Hội thoại / Đọc hiểu / Nghe &amp; Viết.</p>
+        </div>
+        <div class="box box-mint">
+          <span class="badge b-green">10 phút cuối</span>
+          <h3>Chốt bài &amp; Sổ tay</h3>
+          <p style="margin:0;font-size:0.9rem;">Làm vài câu Looking Back / SBT A–E và rà sạch Sổ tay ôn lại.</p>
+        </div>
+      </div>
+
+      <div class="check-progress">
+        <strong>Tiến độ 14 tuần của bé:</strong>
+        <div class="track"><div id="check-fill" class="fill"></div></div>
+        <span id="check-label" class="num" style="font-weight:800;">0 / 14 tuần</span>
+      </div>
+      <div id="checklist-grid" class="checklist-grid"></div>
+    </section>
+
+    <!-- Section 7: Parents -->
+    <section id="sec-parents" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 7 • Đồng hành không áp lực</span>
+          <h2>Gợi Ý Dành Cho Phụ Huynh Khi Kèm Bé Ở Nhà</h2>
+        </div>
+      </div>
+      <div class="box box-mint">
+        <ul style="margin:0 0 0 20px;">
+          <li><strong>Xem tiến độ trong 5 giây:</strong> Mở thanh menu trái (trên máy tính) hoặc nhấn <strong>☰</strong> (trên điện thoại) để xem ô <strong>Tiến độ chung</strong> (số từ đã thuộc, số Unit đã hoàn thành và số câu đang lưu trong Sổ tay).</li>
+          <li><strong>Khen nỗ lực trước khi hỏi điểm:</strong> Chỉ cần bé duy trì 20–30 phút đều đặn và xóa dần câu sai trong Sổ tay là nền tảng đã chắc lên rõ rệt.</li>
+          <li><strong>Mỗi Chủ nhật nghe lại Mini Project:</strong> Nhờ bé đứng đọc to bài nói 4 câu ở cuối Tab 6 (Looking Back) — không cần phát âm hoàn hảo, chỉ cần rõ tiếng và tự tin!</li>
+          <li><strong>In đề ra giấy khi gần thi:</strong> Mở Đề thi hoặc Tab Ngữ pháp rồi bấm nút <strong>In / PDF</strong> trên thanh công cụ để kẹp vào bìa ôn tập.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 8: FAQ -->
+    <section id="sec-faq" class="section-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Phần 8 • Xử lý sự cố tức thì</span>
+          <h2>Hỏi Đáp Nhanh 5 Câu Thường Gặp</h2>
+        </div>
+        <span class="mascot mascot-md" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="54" fill="#E9F1FA"/>
+            <path d="M31 54L28 28L51 42Z" fill="#F5EFE6" stroke="#182F46" stroke-width="2.5"/>
+            <path d="M89 54L92 28L69 42Z" fill="#F5EFE6" stroke="#182F46" stroke-width="2.5"/>
+            <ellipse cx="60" cy="68" rx="34" ry="30" fill="#FFFFFF" stroke="#182F46" stroke-width="2.5"/>
+            <circle cx="46" cy="66" r="4.5" fill="#182F46"/>
+            <circle cx="74" cy="66" r="4.5" fill="#182F46"/>
+            <path d="M56 74H64L60 79Z" fill="#E8A9B4" stroke="#182F46" stroke-width="1.6"/>
+            <path d="M48 97L60 92L72 97L68 105L60 99L52 105Z" fill="#C6DCF4" stroke="#182F46" stroke-width="2"/>
+            <circle cx="60" cy="95" r="3.5" fill="#C9A35B"/>
+          </svg>
+        </span>
+      </div>
+
+      <details class="faq-item" open>
+        <summary>1. Bấm nút 🔊 Nghe mà không thấy tiếng?</summary>
+        <div class="faq-body">Kiểm tra âm lượng đa phương tiện (và tắt chế độ im lặng bên hông iPhone). Ưu tiên mở bằng <strong>Google Chrome, Microsoft Edge hoặc Safari</strong> thay vì trình duyệt tích hợp trong Zalo/Facebook để giọng đọc tiếng Anh rõ nhất.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary>2. Trên điện thoại chữ tô đậm vàng chạy nhanh/chậm hơn giọng đọc một chút?</summary>
+        <div class="faq-body">Một số dòng điện thoại Android không gửi tín hiệu vị trí từng từ từ giọng đọc hệ thống, nên App tự chạy chế độ đồng bộ ước lượng theo độ dài từ. Bé chỉ cần chỉnh tốc độ <strong>0.85x</strong> hoặc <strong>1.0x</strong> là nhịp tô vàng và tiếng đọc rất sát nhau!</div>
+      </details>
+
+      <details class="faq-item">
+        <summary>3. Đã cài App từ bản cũ, làm sao nhận giao diện đậm rõ v2?</summary>
+        <div class="faq-body">Khi máy có Wi-Fi/4G, kéo màn hình tải lại trang 1 lần (hoặc đóng hẳn App từ đa nhiệm rồi mở lại). Service Worker <code>en9-matgoc-tutin-v2</code> sẽ tự xóa bộ nhớ cũ và hiển thị bản mới.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary>4. Tiến độ học và điểm thi được lưu ở đâu? Có bị mất không?</summary>
+        <div class="faq-body">Toàn bộ tiến độ (từ đã thuộc, điểm Looking Back, Sách Bài Tập, Đề thi, Sổ tay lỗi) được lưu ngay trên trình duyệt/thiết bị đang học (<code>localStorage</code>) — không cần đăng nhập tài khoản. Lưu ý: nếu xóa sạch lịch sử/dữ liệu duyệt web của trình duyệt hoặc đổi sang thiết bị khác, tiến độ sẽ bắt đầu lại từ 0%.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary>5. In bài ra giấy bị cắt nút hoặc mất màu chữ ký?</summary>
+        <div class="faq-body">Hãy dùng nút <strong>In / PDF</strong> ngay trên thanh công cụ của App (đã tối ưu riêng khổ A4, tự ẩn thanh menu thừa và giữ rõ chân trang <strong>Ngân Đỗ _ 0902.65.2225</strong>). Khi lưu PDF, bật thêm ô <em>Đồ họa nền (Background graphics)</em> để giữ các khung màu pastel thật đẹp.</div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-rule"></div>
+    <p style="margin:0 0 4px;font-size:0.86rem;color:var(--text-muted);">Cẩm nang hướng dẫn ứng dụng học tập <strong>Tiếng Anh 9 — Mất Gốc Tự Tin (Global Success)</strong></p>
+    <div class="sig">Ngân Đỗ _ 0902.65.2225</div>
+  </footer>
+
+  <div class="print-footer">Ngân Đỗ _ 0902.65.2225</div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const APP_URL = "https://dothibichngan1403-netizen.github.io/tieng-anh-9-mat-goc-tu-tin/";
+      const STORE_KEY = "en9_guide_state_v1";
+
+      const WEEKS = [
+        "Tuần 1: Phần 0 — Lấy lại gốc (5 thì, 60 ĐT BQT)",
+        "Tuần 2: Unit 1 — Local Community",
+        "Tuần 3: Unit 2 — City Life",
+        "Tuần 4: Unit 3 — Healthy Living for Teens",
+        "Tuần 5: Unit 4 — Remembering the Past",
+        "Tuần 6: Unit 5 — Our Experiences",
+        "Tuần 7: Unit 6 & Đề Giữa/Cuối Kỳ 1",
+        "Tuần 8: Unit 7 — Natural Wonders",
+        "Tuần 9: Unit 8 — Tourism",
+        "Tuần 10: Unit 9 — World Englishes",
+        "Tuần 11: Unit 10 — Planet Earth",
+        "Tuần 12: Unit 11 — Electronic Devices",
+        "Tuần 13: Unit 12 — Career Choices",
+        "Tuần 14: Đề Giữa/Cuối Kỳ 2 & Xóa sạch Sổ tay"
+      ];
+
+      let st = { theme: "light", fontSize: 18, done: {} };
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) st = Object.assign(st, JSON.parse(raw));
+      } catch (e) {}
+
+      function save() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+
+      function applyPrefs() {
+        document.documentElement.setAttribute("data-theme", st.theme);
+        document.documentElement.style.setProperty("--base-size", st.fontSize + "px");
+        document.getElementById("btn-theme").textContent = st.theme === "dark" ? "☀" : "◐";
+      }
+
+      let tHandle = null;
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.hidden = false;
+        if (tHandle) clearTimeout(tHandle);
+        tHandle = setTimeout(() => { el.hidden = true; }, 2600);
+      }
+
+      function renderChecklist() {
+        const grid = document.getElementById("checklist-grid");
+        grid.innerHTML = WEEKS.map((w, i) => {
+          const checked = Boolean(st.done[i]);
+          return `<label class="check-item ${checked ? "done" : ""}">
+            <input type="checkbox" data-wk="${i}" ${checked ? "checked" : ""} />
+            <span>${w}</span>
+          </label>`;
+        }).join("");
+        const count = WEEKS.filter((_, i) => st.done[i]).length;
+        const pct = Math.round((count / WEEKS.length) * 100);
+        document.getElementById("check-fill").style.width = pct + "%";
+        document.getElementById("check-label").textContent = `${count} / ${WEEKS.length} tuần`;
+      }
+
+      document.getElementById("checklist-grid").addEventListener("change", (ev) => {
+        if (ev.target.matches("input[data-wk]")) {
+          const idx = ev.target.getAttribute("data-wk");
+          st.done[idx] = ev.target.checked;
+          save();
+          renderChecklist();
+        }
+      });
+
+      document.getElementById("btn-reset-check").addEventListener("click", () => {
+        st.done = {};
+        save();
+        renderChecklist();
+        toast("Đã đặt lại bảng tick 14 tuần.");
+      });
+
+      document.getElementById("btn-font-inc").addEventListener("click", () => {
+        st.fontSize = Math.min(22, st.fontSize + 1);
+        save();
+        applyPrefs();
+      });
+
+      document.getElementById("btn-font-dec").addEventListener("click", () => {
+        st.fontSize = Math.max(15, st.fontSize - 1);
+        save();
+        applyPrefs();
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        st.theme = st.theme === "dark" ? "light" : "dark";
+        save();
+        applyPrefs();
+      });
+
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      document.getElementById("btn-copy-link").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(APP_URL);
+          toast("Đã sao chép link App để gửi Zalo!");
+        } catch (e) {
+          toast("Link App: " + APP_URL);
+        }
+      });
+
+      applyPrefs();
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>
