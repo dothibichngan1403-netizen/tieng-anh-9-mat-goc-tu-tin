@@ -1,4 +1,4 @@
-const CACHE_NAME = "en9-matgoc-tutin-v1";
+const CACHE_NAME = "en9-matgoc-tutin-v2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

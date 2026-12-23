@@ -29,6 +29,67 @@
     });
   }
 
+  /* Wrap English words in <span class="tts-word" data-wstart data-wend> matching clean TTS utterance offsets */
+  function wrapWordsHtml(rawSegment, baseOffset) {
+    const wordRe = /[A-Za-z0-9'\u2019-]+/g;
+    let out = "";
+    let last = 0;
+    let m;
+    while ((m = wordRe.exec(rawSegment)) !== null) {
+      if (m.index > last) {
+        out += escHtml(rawSegment.slice(last, m.index));
+      }
+      const wStart = baseOffset + m.index;
+      const wEnd = wStart + m[0].length;
+      out += `<span class="tts-word" data-wstart="${wStart}" data-wend="${wEnd}">${escHtml(m[0])}</span>`;
+      last = m.index + m[0].length;
+    }
+    if (last < rawSegment.length) {
+      out += escHtml(rawSegment.slice(last));
+    }
+    return out;
+  }
+
+  function renderSpeakableText(text) {
+    const clean = stripMarkup(text).replace(/[↗↘]/g, "");
+    return wrapWordsHtml(clean, 0);
+  }
+
+  function renderRichKeywordsSpeakable(text) {
+    const raw = String(text || "");
+    const kwRe = /\[\[([^|\]]+)\|([^|\]]+)\|([^|\]]+)\]\]/g;
+    let out = "";
+    let last = 0;
+    let plainOffset = 0;
+    let m;
+    while ((m = kwRe.exec(raw)) !== null) {
+      const before = raw.slice(last, m.index);
+      out += wrapWordsHtml(before, plainOffset);
+      plainOffset += before.length;
+
+      const word = m[1];
+      const meaning = m[2];
+      const ipa = m[3];
+      const inner = wrapWordsHtml(word, plainOffset);
+      out += `<button type="button" class="kw-btn" data-action="show-kw" data-word="${escAttr(word)}" data-meaning="${escAttr(meaning)}" data-ipa="${escAttr(ipa)}">${inner}</button>`;
+      plainOffset += word.length;
+      last = m.index + m[0].length;
+    }
+    if (last < raw.length) {
+      out += wrapWordsHtml(raw.slice(last), plainOffset);
+    }
+    return out;
+  }
+
+  /* Highlight key terms inside single quotes ('why + to-V', 'since', ...) safely without touching contractions */
+  function highlightKeyTerms(str) {
+    const escaped = escHtml(str);
+    return escaped.replace(/(^|[\s(,;:])&#39;([^&#][^']*?)&#39;(?=[\s).,;:!?→]|$)/g, function (full, pre, term) {
+      if (term.length > 48 || /^(?:s|t|re|ve|ll|d|m)$/i.test(term)) return full;
+      return `${pre}<span class="key-term">${term}</span>`;
+    });
+  }
+
   const CONTRACTIONS = [
     [/\bdon't\b/g, "do not"],
     [/\bdoesn't\b/g, "does not"],
@@ -94,7 +155,7 @@
     return {
       theme: "light",
       fontPair: "editorial",
-      fontSize: 16,
+      fontSize: 17,
       voice: "en-US",
       vocabStatus: {},       // { u1_v01: "known" | "review" }
       unitCompletedTabs: {}, // { 1: [1,2,...] }
@@ -169,10 +230,20 @@
     activeDialogueIdx: -1
   };
 
-  /* ==================== SPEECH (WEB SPEECH API) ==================== */
+  /* ==================== SPEECH (WEB SPEECH API + WORD HIGHLIGHT) ==================== */
   let ttsTimer = null;
+  let wordFallbackTimer = null;
+  let speechSessionId = 0;
+
+  function clearReadingHighlights() {
+    if (wordFallbackTimer) { clearTimeout(wordFallbackTimer); wordFallbackTimer = null; }
+    document.querySelectorAll(".is-reading-word").forEach((el) => el.classList.remove("is-reading-word"));
+    document.querySelectorAll(".is-reading-btn").forEach((el) => el.classList.remove("is-reading-btn"));
+    document.querySelectorAll(".dialogue-line.speaking-now, .listen-line.speaking-now").forEach((el) => el.classList.remove("speaking-now"));
+  }
 
   function stopSpeech() {
+    speechSessionId += 1;
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
@@ -180,7 +251,7 @@
     ui.isSpeakingSeq = false;
     ui.speakingTag = "";
     ui.activeDialogueIdx = -1;
-    document.querySelectorAll(".dialogue-line.speaking-now").forEach((el) => el.classList.remove("speaking-now"));
+    clearReadingHighlights();
     document.querySelectorAll(".waveform.playing").forEach((el) => el.classList.remove("playing"));
   }
 
@@ -193,7 +264,90 @@
     return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(pref)) || null;
   }
 
-  function speakText(text, rate, onEnd) {
+  function bindWordHighlighter(utter, cleanText, rate, targetEl, sessionId) {
+    if (!targetEl) return { stop: function () {} };
+    const wordSpans = Array.from(targetEl.querySelectorAll(".tts-word"));
+    if (!wordSpans.length) {
+      const cls = targetEl.classList.contains("speak-btn") ? "is-reading-btn" : "is-reading-word";
+      targetEl.classList.add(cls);
+      return {
+        stop: function () { targetEl.classList.remove(cls); }
+      };
+    }
+
+    let currentIdx = -1;
+    let nativeBoundary = false;
+    let fallbackStarted = false;
+    let cancelled = false;
+
+    function setWord(idx) {
+      if (cancelled || sessionId !== speechSessionId) return;
+      if (idx < 0 || idx >= wordSpans.length) return;
+      if (currentIdx === idx) return;
+      if (currentIdx >= 0 && wordSpans[currentIdx]) {
+        wordSpans[currentIdx].classList.remove("is-reading-word");
+      }
+      currentIdx = idx;
+      const sp = wordSpans[idx];
+      sp.classList.add("is-reading-word");
+      const rect = sp.getBoundingClientRect();
+      if (rect.top < 76 || rect.bottom > window.innerHeight - 24) {
+        try { sp.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      }
+    }
+
+    function stepFallback(idx) {
+      if (cancelled || nativeBoundary || sessionId !== speechSessionId) return;
+      if (idx >= wordSpans.length) return;
+      setWord(idx);
+      const sp = wordSpans[idx];
+      const wEnd = Number(sp.getAttribute("data-wend") || 0);
+      const wLen = Math.max(2, (sp.textContent || "").length);
+      const nextChar = cleanText.charAt(wEnd);
+      const pause = /[.!?]/.test(nextChar) ? 260 : /[,;:]/.test(nextChar) ? 140 : 0;
+      const dur = Math.max(170, (125 + wLen * 36) / (rate || 1.0)) + pause;
+      wordFallbackTimer = setTimeout(function () { stepFallback(idx + 1); }, dur);
+    }
+
+    // Light first word immediately so users always get instant visual feedback
+    setWord(0);
+
+    // Fallback stepper for mobile browsers / voices that do not emit onboundary events
+    wordFallbackTimer = setTimeout(function () {
+      if (!nativeBoundary && !cancelled && sessionId === speechSessionId) {
+        fallbackStarted = true;
+        stepFallback(Math.max(0, currentIdx));
+      }
+    }, 340);
+
+    utter.onboundary = function (ev) {
+      if (cancelled || sessionId !== speechSessionId) return;
+      if (ev.name && ev.name !== "word") return;
+      nativeBoundary = true;
+      if (wordFallbackTimer) { clearTimeout(wordFallbackTimer); wordFallbackTimer = null; }
+      const ci = ev.charIndex || 0;
+      let hit = -1;
+      for (let i = 0; i < wordSpans.length; i++) {
+        const ws = Number(wordSpans[i].getAttribute("data-wstart"));
+        const we = Number(wordSpans[i].getAttribute("data-wend"));
+        if (ci >= ws && ci < we) { hit = i; break; }
+        if (ws > ci) { hit = i > 0 ? i - 1 : 0; break; }
+      }
+      if (hit < 0 && wordSpans.length) hit = wordSpans.length - 1;
+      if (hit >= 0) setWord(hit);
+    };
+
+    return {
+      stop: function () {
+        cancelled = true;
+        if (fallbackStarted && wordFallbackTimer) { clearTimeout(wordFallbackTimer); wordFallbackTimer = null; }
+        if (wordFallbackTimer) { clearTimeout(wordFallbackTimer); wordFallbackTimer = null; }
+        wordSpans.forEach((s) => s.classList.remove("is-reading-word"));
+      }
+    };
+  }
+
+  function speakText(text, rate, onEnd, targetEl) {
     stopSpeech();
     if (!("speechSynthesis" in window)) {
       showToast("owl", "Thông báo", "Trình duyệt này chưa hỗ trợ đọc giọng nói TTS. Hãy mở bằng Chrome hoặc Edge nhé.");
@@ -201,19 +355,28 @@
     }
     const clean = stripMarkup(text).replace(/[↗↘]/g, "").trim();
     if (!clean) return;
+    const mySession = speechSessionId;
     const utter = new SpeechSynthesisUtterance(clean);
     utter.lang = state.voice;
     utter.rate = rate || 1.0;
     const v = pickVoice(state.voice);
     if (v) utter.voice = v;
-    utter.onend = function () { if (onEnd) onEnd(); };
-    utter.onerror = function () { if (onEnd) onEnd(); };
+    const hl = bindWordHighlighter(utter, clean, utter.rate, targetEl || null, mySession);
+    utter.onend = function () {
+      hl.stop();
+      if (onEnd && mySession === speechSessionId) onEnd();
+    };
+    utter.onerror = function () {
+      hl.stop();
+      if (onEnd && mySession === speechSessionId) onEnd();
+    };
     window.speechSynthesis.speak(utter);
   }
 
-  function speakSequence(items, rate, onLine, onDone, tag) {
+  function speakSequence(items, rate, onLine, onDone, tag, targetEls) {
     stopSpeech();
     if (!("speechSynthesis" in window) || !items.length) return;
+    const mySession = speechSessionId;
     ui.isSpeakingSeq = true;
     ui.speakingTag = tag || "";
     if (tag === "listening") {
@@ -221,24 +384,32 @@
     }
     let idx = 0;
     function next() {
-      if (!ui.isSpeakingSeq || idx >= items.length) {
+      if (!ui.isSpeakingSeq || mySession !== speechSessionId || idx >= items.length) {
         stopSpeech();
-        if (onDone) onDone();
+        if (onDone && mySession === speechSessionId) onDone();
         return;
       }
-      if (onLine) onLine(idx);
-      const utter = new SpeechSynthesisUtterance(stripMarkup(items[idx]));
+      clearReadingHighlights();
+      const targetEl = Array.isArray(targetEls) ? targetEls[idx] : (typeof onLine === "function" ? onLine(idx) : null);
+      if (Array.isArray(targetEls) && typeof onLine === "function") onLine(idx);
+      const clean = stripMarkup(items[idx]).replace(/[↗↘]/g, "").trim();
+      const utter = new SpeechSynthesisUtterance(clean);
       utter.lang = state.voice;
       utter.rate = rate || 1.0;
       const v = pickVoice(state.voice);
       if (v) utter.voice = v;
+      const hl = bindWordHighlighter(utter, clean, utter.rate, targetEl || null, mySession);
       utter.onend = function () {
+        hl.stop();
+        if (mySession !== speechSessionId) return;
         idx += 1;
-        ttsTimer = setTimeout(next, 240);
+        ttsTimer = setTimeout(next, 260);
       };
       utter.onerror = function () {
+        hl.stop();
+        if (mySession !== speechSessionId) return;
         idx += 1;
-        ttsTimer = setTimeout(next, 120);
+        ttsTimer = setTimeout(next, 140);
       };
       window.speechSynthesis.speak(utter);
     }
@@ -666,7 +837,7 @@
           </div>
           <div class="pastel-box pastel-sky" style="margin-top:12px;">
             <div class="pastel-title">Hiểu nhanh trong 10 giây</div>
-            <p style="margin:0;">${escHtml(t.quick10s)}</p>
+            <p style="margin:0;">${highlightKeyTerms(t.quick10s)}</p>
           </div>
           <div class="formula-box">
             <div>(+) ${escHtml(t.formula.aff)}</div>
@@ -677,11 +848,11 @@
           <div style="margin-top:12px;">
             <strong>Ví dụ song ngữ:</strong>
             ${(t.examples || []).map((ex) => `
-              <div class="card-soft" style="margin-top:8px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
-                <div>
-                  <div><strong>${escHtml(ex.en)}</strong></div>
+              <div class="card-soft" data-speak-scope style="margin-top:8px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+                <div style="flex:1;min-width:200px;">
+                  <div><strong>${renderSpeakableText(ex.en)}</strong></div>
                   <div style="font-size:0.88rem;color:var(--text-muted);">${escHtml(ex.vi)}</div>
-                  <div style="font-size:0.8rem;color:var(--gold-deep);margin-top:2px;">↳ ${escHtml(ex.note)}</div>
+                  <div style="font-size:0.82rem;color:var(--gold-deep);margin-top:2px;">↳ ${highlightKeyTerms(ex.note)}</div>
                 </div>
                 <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(ex.en)}">🔊 Nghe</button>
               </div>
@@ -689,7 +860,7 @@
           </div>
           <div class="pastel-box pastel-rose" style="margin-top:14px;margin-bottom:0;">
             <div class="pastel-title">Mẹo tránh bẫy đề thi</div>
-            <p style="margin:0;">${escHtml(t.trap)}</p>
+            <p style="margin:0;">${highlightKeyTerms(t.trap)}</p>
           </div>
         </div>
       `).join("");
@@ -704,14 +875,14 @@
           ${g.examples.map((ex) => {
             const full = `${ex.s} ${ex.v} ${ex.o} ${ex.p} ${ex.t}`;
             return `
-              <div class="card-soft" style="margin-top:10px;">
+              <div class="card-soft" data-speak-scope style="margin-top:10px;">
                 <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;">
                   <div class="order-blocks">
-                    <span class="order-chip order-s">S: ${escHtml(ex.s)}</span>
-                    <span class="order-chip order-v">V: ${escHtml(ex.v)}</span>
-                    <span class="order-chip order-o">O: ${escHtml(ex.o)}</span>
-                    <span class="order-chip order-p">Place: ${escHtml(ex.p)}</span>
-                    <span class="order-chip order-t">Time: ${escHtml(ex.t)}</span>
+                    <span class="order-chip order-s">S: ${renderSpeakableText(ex.s)}</span>
+                    <span class="order-chip order-v">V: ${renderSpeakableText(ex.v)}</span>
+                    <span class="order-chip order-o">O: ${renderSpeakableText(ex.o)}</span>
+                    <span class="order-chip order-p">Place: ${renderSpeakableText(ex.p)}</span>
+                    <span class="order-chip order-t">Time: ${renderSpeakableText(ex.t)}</span>
                   </div>
                   <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(full)}">🔊 Nghe câu</button>
                 </div>
@@ -733,8 +904,8 @@
                 ${w.positions.map((p) => `<li>${escHtml(p)}</li>`).join("")}
               </ul>
               ${w.examples.map((ex) => `
-                <div class="card-soft" style="padding:10px 12px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;">
-                  <div style="font-size:0.84rem;"><strong>${escHtml(ex.en)}</strong><br><span style="color:var(--text-muted);">${escHtml(ex.vi)}</span></div>
+                <div class="card-soft" data-speak-scope style="padding:10px 12px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                  <div style="font-size:0.86rem;"><strong>${renderSpeakableText(ex.en)}</strong><br><span style="color:var(--text-muted);">${escHtml(ex.vi)}</span></div>
                   <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(ex.en)}">🔊</button>
                 </div>
               `).join("")}
@@ -774,14 +945,16 @@
               </thead>
               <tbody>
                 ${rows.map((v) => {
-                  const triple = `${v.v1}, ${v.v2.replace("/", ", or ")}, ${v.v3.replace("/", ", or ")}`;
-                  return `<tr>
-                    <td><strong>${escHtml(v.v1)}</strong></td>
-                    <td>${escHtml(v.v2)}</td>
-                    <td>${escHtml(v.v3)}</td>
+                  const v1 = v.v1;
+                  const v2 = v.v2.replace("/", ", or ");
+                  const v3 = v.v3.replace("/", ", or ");
+                  return `<tr data-verb-row>
+                    <td class="verb-c1"><strong class="vocab-key">${escHtml(v.v1)}</strong></td>
+                    <td class="verb-c2"><strong>${escHtml(v.v2)}</strong></td>
+                    <td class="verb-c3"><strong>${escHtml(v.v3)}</strong></td>
                     <td>${escHtml(v.meaning)}</td>
                     <td><span class="badge badge-sky" style="font-size:0.68rem;">${escHtml(v.group)}</span></td>
-                    <td><button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(triple)}" data-rate="0.82">🔊 V1-V2-V3</button></td>
+                    <td><button type="button" class="speak-btn" data-action="speak-verb" data-v1="${escAttr(v1)}" data-v2="${escAttr(v2)}" data-v3="${escAttr(v3)}">🔊 V1-V2-V3</button></td>
                   </tr>`;
                 }).join("")}
               </tbody>
@@ -935,27 +1108,27 @@
                   <span class="badge badge-sky">${escHtml(v.pos)}</span>
                   ${st === "known" ? `<span class="badge badge-mint">✓ Đã thuộc</span>` : st === "review" ? `<span class="badge badge-rose">! Cần ôn</span>` : `<span class="eyebrow">Chạm để lật mặt sau</span>`}
                 </div>
-                <div>
-                  <div class="fc-word">${escHtml(v.word)}</div>
+                <div class="fc-front-target" data-speak-scope="fc-front">
+                  <div class="fc-word">${renderSpeakableText(v.word)}</div>
                   <div class="fc-ipa">${escHtml(v.ipa)}</div>
                 </div>
                 <div class="fc-controls">
-                  <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(v.word)}" data-rate="0.75">🐢 Chậm (0.75x)</button>
-                  <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(v.word)}" data-rate="1.0">🔊 Chuẩn (1.0x)</button>
+                  <button type="button" class="speak-btn" data-action="speak" data-speak-target=".fc-front-target" data-speak="${escAttr(v.word)}" data-rate="0.75">🐢 Chậm (0.75x)</button>
+                  <button type="button" class="speak-btn" data-action="speak" data-speak-target=".fc-front-target" data-speak="${escAttr(v.word)}" data-rate="1.0">🔊 Chuẩn (1.0x)</button>
                 </div>
               </div>
               <div class="flashcard-face flashcard-back">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                   <span class="eyebrow">Nghĩa & Ví dụ</span>
-                  <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(v.exampleEn)}" data-rate="0.9">🔊 Nghe ví dụ</button>
+                  <button type="button" class="speak-btn" data-action="speak" data-speak-target=".fc-back-example" data-speak="${escAttr(v.exampleEn)}" data-rate="0.9">🔊 Nghe ví dụ</button>
                 </div>
                 <div>
                   <div class="fc-meaning">${escHtml(v.meaning)}</div>
-                  <p style="margin:6px 0 4px;text-align:center;font-weight:600;">${escHtml(v.exampleEn)}</p>
+                  <p class="fc-back-example" style="margin:6px 0 4px;text-align:center;font-weight:700;">${renderSpeakableText(v.exampleEn)}</p>
                   <p style="margin:0;text-align:center;font-size:0.86rem;color:var(--text-muted);">${escHtml(v.exampleVi)}</p>
                 </div>
-                <div class="pastel-box pastel-butter" style="margin:0;padding:8px 12px;font-size:0.82rem;">
-                  <strong>Mẹo nhớ:</strong> ${escHtml(v.tip)}
+                <div class="pastel-box pastel-butter" style="margin:0;padding:8px 12px;font-size:0.84rem;">
+                  <strong>Mẹo nhớ:</strong> ${highlightKeyTerms(v.tip)}
                 </div>
               </div>
             </div>
@@ -976,11 +1149,11 @@
             <tbody>
               ${list.map((v) => {
                 const st = state.vocabStatus[v.id] || "";
-                return `<tr>
-                  <td><strong>${escHtml(v.word)}</strong></td>
+                return `<tr data-speak-scope>
+                  <td><strong class="vocab-key">${renderSpeakableText(v.word)}</strong></td>
                   <td><span class="badge badge-sky">${escHtml(v.pos)}</span><div class="ipa-text">${escHtml(v.ipa)}</div></td>
-                  <td>${escHtml(v.meaning)}</td>
-                  <td style="font-size:0.84rem;">${escHtml(v.exampleEn)}<div style="color:var(--text-muted);">${escHtml(v.exampleVi)}</div><div style="color:var(--butter-ink);font-size:0.78rem;">💡 ${escHtml(v.tip)}</div></td>
+                  <td><strong>${escHtml(v.meaning)}</strong></td>
+                  <td style="font-size:0.86rem;">${escHtml(v.exampleEn)}<div style="color:var(--text-muted);">${escHtml(v.exampleVi)}</div><div style="color:var(--butter-ink);font-size:0.8rem;">💡 ${highlightKeyTerms(v.tip)}</div></td>
                   <td><div style="display:flex;flex-direction:column;gap:4px;">
                     <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(v.word)}" data-rate="0.75">🐢 0.75x</button>
                     <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(v.word)}" data-rate="1.0">🔊 1.0x</button>
@@ -1055,13 +1228,13 @@
             <thead><tr><th>Gốc từ</th><th>Danh từ (N)</th><th>Động từ (V)</th><th>Tính từ (Adj)</th><th>Trạng từ (Adv)</th><th>Ví dụ áp dụng</th></tr></thead>
             <tbody>
               ${(u.wordFamilies || []).map((wf) => `
-                <tr>
-                  <td><strong>${escHtml(wf.root)}</strong></td>
+                <tr data-speak-scope>
+                  <td><strong class="vocab-key">${escHtml(wf.root)}</strong></td>
                   <td>${escHtml(wf.noun)}</td>
                   <td>${escHtml(wf.verb)}</td>
                   <td>${escHtml(wf.adj)}</td>
                   <td>${escHtml(wf.adv)}</td>
-                  <td style="font-size:0.84rem;">${escHtml(wf.exampleEn)}<div style="color:var(--text-muted);">${escHtml(wf.exampleVi)}</div><button type="button" class="speak-btn" style="margin-top:4px;" data-action="speak" data-speak="${escAttr(wf.exampleEn)}">🔊 Nghe</button></td>
+                  <td style="font-size:0.86rem;"><strong>${renderSpeakableText(wf.exampleEn)}</strong><div style="color:var(--text-muted);">${escHtml(wf.exampleVi)}</div><button type="button" class="speak-btn" style="margin-top:4px;" data-action="speak" data-speak="${escAttr(wf.exampleEn)}">🔊 Nghe</button></td>
                 </tr>
               `).join("")}
             </tbody>
@@ -1106,11 +1279,11 @@
         <div style="margin-top:14px;">
           <strong>Câu luyện đọc mẫu:</strong>
           ${(p.practiceSentences || []).map((s) => `
-            <div class="card-soft" style="margin-top:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-              <div>
-                <div style="font-weight:600;">${escHtml(s.en)}</div>
-                <div style="font-size:0.85rem;color:var(--text-muted);">${escHtml(s.vi)}</div>
-                <div style="font-size:0.8rem;color:var(--sky-ink);margin-top:2px;">↳ ${escHtml(s.focus)}</div>
+            <div class="card-soft" data-speak-scope style="margin-top:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:200px;">
+                <div style="font-weight:700;font-size:1.02rem;">${renderSpeakableText(s.en)}</div>
+                <div style="font-size:0.86rem;color:var(--text-muted);">${escHtml(s.vi)}</div>
+                <div style="font-size:0.82rem;color:var(--sky-ink);margin-top:2px;">↳ ${highlightKeyTerms(s.focus)}</div>
               </div>
               <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(s.en)}" data-rate="0.85">🔊 Nghe</button>
             </div>
@@ -1123,20 +1296,20 @@
           <h2 style="font-size:1.35rem;margin-bottom:14px;">${escHtml(tp.title)}</h2>
           <div class="pastel-box pastel-sky">
             <div class="pastel-title">1. Hiểu nhanh trong 10 giây</div>
-            <p style="margin:0;">${escHtml(tp.quick10s)}</p>
+            <p style="margin:0;">${highlightKeyTerms(tp.quick10s)}</p>
           </div>
           <div class="pastel-box pastel-butter">
             <div class="pastel-title">2. Công thức vàng đóng khung</div>
-            <p style="margin:0;font-weight:700;">${escHtml(tp.formula)}</p>
+            <p style="margin:0;font-weight:800;color:var(--focus-amber);">${escHtml(tp.formula)}</p>
           </div>
           <div class="pastel-box pastel-mint">
             <div class="pastel-title">3. Ví dụ phân tích từng thành phần</div>
             ${(tp.examples || []).map((ex) => `
-              <div style="background:var(--surface);border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
-                <div>
-                  <div><strong>${escHtml(ex.en)}</strong></div>
+              <div data-speak-scope style="background:var(--surface);border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;">
+                <div style="flex:1;min-width:200px;">
+                  <div><strong>${renderSpeakableText(ex.en)}</strong></div>
                   <div style="font-size:0.86rem;color:var(--text-muted);">${escHtml(ex.vi)}</div>
-                  <div style="font-size:0.8rem;color:var(--mint-ink);">↳ ${escHtml(ex.breakdown)}</div>
+                  <div style="font-size:0.82rem;color:var(--mint-ink);">↳ ${highlightKeyTerms(ex.breakdown)}</div>
                 </div>
                 <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(ex.en)}">🔊</button>
               </div>
@@ -1144,7 +1317,7 @@
           </div>
           <div class="pastel-box pastel-rose" style="margin-bottom:0;">
             <div class="pastel-title">4. Bẫy hay mất điểm trong đề thi</div>
-            <p style="margin:0;">${escHtml(tp.trap)}</p>
+            <p style="margin:0;">${highlightKeyTerms(tp.trap)}</p>
           </div>
         </div>
       `).join("")}
@@ -1194,12 +1367,12 @@
         </div>
         <div id="dialogue-list">
           ${(d.lines || []).map((ln, idx) => `
-            <div class="dialogue-line" data-dline="${idx}">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-                <div>
+            <div class="dialogue-line" data-dline="${idx}" data-speak-scope>
+              <div class="dialogue-row">
+                <div style="flex:1;min-width:0;">
                   <span class="speaker-tag">${escHtml(ln.speaker)}</span>
-                  <div style="font-size:1rem;font-weight:600;margin-top:2px;">${escHtml(ln.en)}</div>
-                  ${ui.showDialogueVi ? `<div style="font-size:0.86rem;color:var(--text-muted);margin-top:3px;">${escHtml(ln.vi)}</div>` : ""}
+                  <div class="dialogue-en">${renderSpeakableText(ln.en)}</div>
+                  ${ui.showDialogueVi ? `<div style="font-size:0.88rem;color:var(--text-muted);margin-top:3px;">${escHtml(ln.vi)}</div>` : ""}
                 </div>
                 <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(ln.en)}" data-rate="0.92">🔊 Nghe câu</button>
               </div>
@@ -1212,9 +1385,9 @@
         <div class="card" style="margin-bottom:0;">
           <h3 style="font-size:1.15rem;margin-bottom:10px;">Mẫu câu giao tiếp cần nhớ</h3>
           ${(d.usefulExpressions || []).map((e) => `
-            <div class="card-soft" style="margin-bottom:8px;padding:12px;">
-              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                <div><strong>${escHtml(e.en)}</strong> — ${escHtml(e.vi)}<div style="font-size:0.82rem;color:var(--text-muted);">${escHtml(e.usage)}</div></div>
+            <div class="card-soft" data-speak-scope style="margin-bottom:8px;padding:12px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
+                <div style="flex:1;min-width:180px;"><strong class="vocab-key">${renderSpeakableText(e.en)}</strong> — ${escHtml(e.vi)}<div style="font-size:0.84rem;color:var(--text-muted);">${escHtml(e.usage)}</div></div>
                 <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(e.en)}">🔊</button>
               </div>
             </div>
@@ -1244,9 +1417,12 @@
         ${(r.paragraphs || []).map((para, pi) => {
           const openVi = Boolean(ui.showReadingVi[pi]);
           return `
-            <div class="reading-para">
-              <div>${renderRichKeywords(para.en)}</div>
-              <button type="button" class="btn-secondary btn-sm" style="margin-top:8px;" data-action="toggle-rvi" data-pi="${pi}">${openVi ? "Ẩn dịch đoạn " + (pi + 1) : "Xem dịch đoạn " + (pi + 1)}</button>
+            <div class="reading-para" data-rpara="${pi}" data-speak-scope>
+              <div class="reading-para-en">${renderRichKeywordsSpeakable(para.en)}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(stripMarkup(para.en))}" data-rate="0.9">🔊 Nghe đoạn ${pi + 1}</button>
+                <button type="button" class="btn-secondary btn-sm" data-action="toggle-rvi" data-pi="${pi}">${openVi ? "Ẩn dịch đoạn " + (pi + 1) : "Xem dịch đoạn " + (pi + 1)}</button>
+              </div>
               ${openVi ? `<div class="vi-trans">${escHtml(para.vi)}</div>` : ""}
             </div>
           `;
@@ -1308,8 +1484,8 @@
 
         ${ui.showTranscript ? `
           <div class="pastel-box pastel-sky" style="margin-bottom:16px;">
-            <div class="pastel-title">Lời thoại song ngữ (Transcript)</div>
-            ${l.transcript.map((ln) => `<p style="margin:0 0 6px;font-size:0.9rem;"><strong>${escHtml(ln.speaker)}:</strong> ${escHtml(ln.en)}<br><span style="color:var(--text-muted);font-size:0.84rem;">${escHtml(ln.vi)}</span></p>`).join("")}
+            <div class="pastel-title">Lời thoại song ngữ (Transcript — tô đậm từng từ khi nghe)</div>
+            ${l.transcript.map((ln, li) => `<div class="listen-line" data-lline="${li}" data-speak-scope><p style="margin:0;font-size:0.94rem;"><strong>${escHtml(ln.speaker)}:</strong> <span style="font-weight:600;">${renderSpeakableText(ln.en)}</span><br><span style="color:var(--text-muted);font-size:0.86rem;">${escHtml(ln.vi)}</span></p></div>`).join("")}
           </div>
         ` : ""}
 
@@ -1368,12 +1544,12 @@
             ${(w.sentenceFrames || []).map((sf) => `<div style="margin-bottom:6px;font-size:0.86rem;"><strong>${escHtml(sf.frame)}</strong><br><span style="color:var(--text-muted);">${escHtml(sf.vi)}</span></div>`).join("")}
           </div>
         </div>
-        <div class="pastel-box pastel-mint" style="margin-bottom:0;">
+        <div class="pastel-box pastel-mint" data-speak-scope style="margin-bottom:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
             <div class="pastel-title" style="margin:0;">${escHtml(w.modelTitle)}</div>
             <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(w.modelEn)}" data-rate="0.9">🔊 Nghe bài mẫu</button>
           </div>
-          <p style="margin:0 0 8px;font-weight:500;">${escHtml(w.modelEn)}</p>
+          <p class="model-essay-en" style="margin:0 0 8px;font-weight:600;line-height:1.85;">${renderSpeakableText(w.modelEn)}</p>
           <p style="margin:0;font-size:0.88rem;color:var(--text-muted);"><em>Dịch:</em> ${escHtml(w.modelVi)}</p>
         </div>
       </div>
@@ -1457,9 +1633,9 @@
         <ol style="margin:0 0 10px 18px;padding:0;font-size:0.9rem;">
           ${lb.miniProject.steps.map((st) => `<li>${escHtml(st)}</li>`).join("")}
         </ol>
-        <div class="card-soft" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
-          <div>
-            <strong>Bài nói mẫu:</strong> ${escHtml(lb.miniProject.sampleSpeechEn)}
+        <div class="card-soft" data-speak-scope style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <strong>Bài nói mẫu:</strong> <span style="font-weight:600;">${renderSpeakableText(lb.miniProject.sampleSpeechEn)}</span>
             <div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;"><em>Dịch:</em> ${escHtml(lb.miniProject.sampleSpeechVi)}</div>
           </div>
           <button type="button" class="speak-btn" data-action="speak" data-speak="${escAttr(lb.miniProject.sampleSpeechEn)}" data-rate="0.9">🔊 Nghe</button>
@@ -1999,7 +2175,22 @@
     else if (act === "print-page") { window.print(); }
     else if (act === "speak") {
       ev.stopPropagation();
-      speakText(btn.getAttribute("data-speak"), Number(btn.getAttribute("data-rate") || 1.0));
+      const targetSel = btn.getAttribute("data-speak-target");
+      let targetEl = null;
+      if (targetSel) {
+        const host = btn.closest(".flashcard-face") || document;
+        targetEl = host.querySelector(targetSel);
+      } else {
+        targetEl = btn.closest("[data-speak-scope]") || btn;
+      }
+      speakText(btn.getAttribute("data-speak"), Number(btn.getAttribute("data-rate") || 1.0), null, targetEl);
+    }
+    else if (act === "speak-verb") {
+      ev.stopPropagation();
+      const row = btn.closest("tr[data-verb-row]");
+      const items = [btn.getAttribute("data-v1"), btn.getAttribute("data-v2"), btn.getAttribute("data-v3")];
+      const cells = row ? [row.querySelector(".verb-c1"), row.querySelector(".verb-c2"), row.querySelector(".verb-c3")] : [btn, btn, btn];
+      speakSequence(items, 0.82, null, null, "verb", cells);
     }
     else if (act === "stop-speech") { stopSpeech(); }
     else if (act === "show-kw") { openKwPopover(btn); }
@@ -2072,17 +2263,22 @@
     else if (act === "play-dialogue") {
       const u = getCurrentUnit();
       const lines = (u.dialogue?.lines || []).map((x) => x.en);
+      const targets = lines.map((_, idx) => document.querySelector(`.dialogue-line[data-dline="${idx}"]`));
       speakSequence(lines, 0.92, (idx) => {
         document.querySelectorAll(".dialogue-line").forEach((el) => el.classList.remove("speaking-now"));
-        const target = document.querySelector(`.dialogue-line[data-dline="${idx}"]`);
+        const target = targets[idx];
         if (target) { target.classList.add("speaking-now"); target.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
-      }, null, "dialogue");
+      }, null, "dialogue", targets);
     }
     else if (act === "toggle-dialogue-vi") { ui.showDialogueVi = !ui.showDialogueVi; render(); }
     else if (act === "play-reading") {
       const u = getCurrentUnit();
       const paras = (u.reading?.paragraphs || []).map((p) => stripMarkup(p.en));
-      speakSequence(paras, 0.92, null, null, "reading");
+      const targets = paras.map((_, idx) => document.querySelector(`.reading-para[data-rpara="${idx}"]`));
+      speakSequence(paras, 0.92, (idx) => {
+        const target = targets[idx];
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, null, "reading", targets);
     }
     else if (act === "toggle-rvi") {
       const pi = Number(btn.getAttribute("data-pi"));
@@ -2108,7 +2304,12 @@
     else if (act === "play-listening") {
       const u = getCurrentUnit();
       const lines = (u.listening?.transcript || []).map((ln) => ln.en);
-      speakSequence(lines, ui.listenSpeed, null, null, "listening");
+      const targets = lines.map((_, idx) => document.querySelector(`.listen-line[data-lline="${idx}"]`));
+      speakSequence(lines, ui.listenSpeed, (idx) => {
+        document.querySelectorAll(".listen-line").forEach((el) => el.classList.remove("speaking-now"));
+        const target = targets[idx];
+        if (target) { target.classList.add("speaking-now"); target.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      }, null, "listening", targets);
     }
     else if (act === "pick-lb") {
       if (ui.listenChecked) return;
@@ -2266,7 +2467,8 @@
 
   document.getElementById("kw-pop-close")?.addEventListener("click", closeKwPopover);
   document.getElementById("kw-pop-speak")?.addEventListener("click", function () {
-    speakText(this.getAttribute("data-speak"), 0.85);
+    const wordEl = document.getElementById("kw-pop-word");
+    speakText(this.getAttribute("data-speak"), 0.85, null, wordEl || this);
   });
 
   /* ==================== BOOT ==================== */
