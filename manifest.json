@@ -1,0 +1,26 @@
+{
+  "name": "Tiếng Anh 9 — Mất Gốc Tự Tin",
+  "short_name": "Tiếng Anh 9",
+  "description": "Ứng dụng học Tiếng Anh lớp 9 bám sát Global Success (SHS & SBT), offline-first, luyện đủ 4 kỹ năng Nghe - Nói - Đọc - Viết và 4 đề thi học kỳ.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F6F0",
+  "theme_color": "#182F46",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

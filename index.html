@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-font-pair="editorial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiếng Anh 9 — Mất Gốc Tự Tin (Bản Chuyên Sâu)</title>
+  <meta name="description" content="Ứng dụng học Tiếng Anh lớp 9 offline-first bám sát Global Success (Sách Học Sinh & Sách Bài Tập), luyện đủ 4 kỹ năng Nghe - Nói - Đọc - Viết và đề thi học kỳ." />
+  <meta name="theme-color" content="#182F46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tiếng Anh 9" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Prata&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop for mobile drawer -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" data-action="close-sidebar"></div>
+
+    <!-- Left Architectural Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng bài học">
+      <div class="sidebar-brand">
+        <button class="brand-btn" data-action="nav" data-page="overview" type="button">
+          <span class="brand-monogram">E9</span>
+          <span class="brand-copy">
+            <span class="brand-title">Tiếng Anh 9</span>
+            <span class="brand-sub">Mất Gốc Tự Tin</span>
+          </span>
+        </button>
+        <button class="icon-btn mobile-only" data-action="close-sidebar" type="button" aria-label="Đóng menu">✕</button>
+      </div>
+
+      <div class="sidebar-progress-box">
+        <div class="progress-head">
+          <span>Tiến độ chung</span>
+          <span id="sidebar-progress-pct" class="num-font">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="sidebar-progress-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+        <div id="sidebar-progress-meta" class="progress-meta num-font">0 từ thuộc • 0/12 Unit</div>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <footer class="sidebar-footer">
+        <div class="footer-rule"></div>
+        <p class="signature-text">Ngân Đỗ _ 0902.65.2225</p>
+      </footer>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-column">
+      <header id="topbar" class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" data-action="open-sidebar" type="button" aria-label="Mở menu">☰</button>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" placeholder="Tìm từ vựng, gia đình từ, động từ BQT, Unit..." autocomplete="off" aria-label="Tìm kiếm toàn cục" />
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <button id="btn-voice" class="tool-pill" data-action="toggle-voice" type="button" title="Đổi giọng đọc Anh-Mỹ / Anh-Anh">
+            <span class="pill-dot"></span>
+            <span id="voice-label">US</span>
+          </button>
+          <button id="btn-font" class="tool-pill" data-action="toggle-font" type="button" title="Chuyển cặp phông chữ">
+            <span id="font-label">Prata + Manrope</span>
+          </button>
+          <div class="font-size-group" role="group" aria-label="Chỉnh cỡ chữ">
+            <button class="tool-pill compact" data-action="font-dec" type="button" title="Giảm cỡ chữ">A-</button>
+            <button class="tool-pill compact" data-action="font-inc" type="button" title="Tăng cỡ chữ">A+</button>
+          </div>
+          <button class="tool-pill" data-action="print-page" type="button" title="In hoặc xuất PDF">In / PDF</button>
+          <button id="btn-theme" class="tool-pill compact" data-action="toggle-theme" type="button" title="Bật/tắt chế độ Tối">◐</button>
+        </div>
+      </header>
+
+      <main id="app-main" class="app-main" tabindex="-1"></main>
+
+      <footer class="main-footer">
+        <div class="footer-rule"></div>
+        <div class="main-footer-inner">
+          <span>Tiếng Anh 9 — Mất Gốc Tự Tin (Bản Chuyên Sâu • Học offline mọi lúc)</span>
+          <strong class="signature-text">Ngân Đỗ _ 0902.65.2225</strong>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Print-only Footer -->
+  <div class="print-footer">Ngân Đỗ _ 0902.65.2225</div>
+
+  <!-- Keyword Reading Popover -->
+  <div id="kw-popover" class="kw-popover" role="dialog" aria-label="Nghĩa từ khóa" hidden>
+    <div class="kw-pop-head">
+      <div>
+        <strong id="kw-pop-word"></strong>
+        <span id="kw-pop-ipa" class="ipa-text"></span>
+      </div>
+      <button id="kw-pop-close" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+    </div>
+    <p id="kw-pop-meaning" class="kw-pop-meaning"></p>
+    <button id="kw-pop-speak" class="btn-secondary btn-sm" type="button">🔊 Nghe phát âm</button>
+  </div>
+
+  <!-- Cute Pastel Mascot Toast -->
+  <div id="mascot-toast" class="mascot-toast" role="status" aria-live="polite" hidden>
+    <div id="mascot-toast-art" class="toast-art"></div>
+    <div class="toast-copy">
+      <div id="mascot-toast-title" class="toast-title"></div>
+      <div id="mascot-toast-msg" class="toast-msg"></div>
+    </div>
+  </div>
+
+  <!-- Offline-first Sequential Scripts (No fetch CORS errors) -->
+  <script src="assets/mascots.js"></script>
+  <script src="data/foundation.js"></script>
+  <script src="data/unit_01.js"></script>
+  <script src="data/unit_02.js"></script>
+  <script src="data/unit_03.js"></script>
+  <script src="data/unit_04.js"></script>
+  <script src="data/unit_05.js"></script>
+  <script src="data/unit_06.js"></script>
+  <script src="data/unit_07.js"></script>
+  <script src="data/unit_08.js"></script>
+  <script src="data/unit_09.js"></script>
+  <script src="data/unit_10.js"></script>
+  <script src="data/unit_11.js"></script>
+  <script src="data/unit_12.js"></script>
+  <script src="data/exams.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
